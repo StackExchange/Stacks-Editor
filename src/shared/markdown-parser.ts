@@ -118,7 +118,10 @@ const customMarkdownParserTokens: MarkdownParser["tokens"] = {
                 src: tok.attrGet("src"),
                 width: tok.attrGet("width"),
                 height: tok.attrGet("height"),
-                alt: tok.attrGet("alt") || tok.children?.[0]?.content || null,
+                alt:
+                    tok.attrGet("alt") ||
+                    tok.children?.map((child) => child.content).join("") ||
+                    null,
                 title: tok.attrGet("title"),
             };
 
