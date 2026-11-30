@@ -588,6 +588,23 @@ const extendedLinkMarkDeserializer: typeof defaultLinkMarkDeserializer = {
     },
 };
 
+/**
+ * Applies the original markup of a code mark to the delimiter computed by the default serializer
+ * @param defaultResult The default delimiter, e.g. "`" or "``` " when the code contains backticks
+ * @param markup The markup the code mark was parsed from, e.g. "``" or "<code>"
+ */
+function applyCodeMarkup(defaultResult: string, markup: string): string {
+    if (!/^`+$/.test(markup)) {
+        return defaultResult.replace("`", markup);
+    }
+
+    // the default delimiter is already long enough for any backticks in the code;
+    // only lengthen it to keep a longer original fence, never add to it
+    return defaultResult.replace(/`+/, (ticks) =>
+        markup.length > ticks.length ? markup : ticks
+    );
+}
+
 // add support for <code> markup
 const defaultCodeMarkDeserializer = defaultMarkdownSerializer.marks.code;
 const extendedCodeMarkDeserializer: typeof defaultCodeMarkDeserializer = {
@@ -608,8 +625,8 @@ const extendedCodeMarkDeserializer: typeof defaultCodeMarkDeserializer = {
         );
 
         if (mark.attrs.markup) {
-            defaultResult = defaultResult.replace(
-                "`",
+            defaultResult = applyCodeMarkup(
+                defaultResult,
                 mark.attrs.markup as string
             );
         }
@@ -635,7 +652,7 @@ const extendedCodeMarkDeserializer: typeof defaultCodeMarkDeserializer = {
         if (mark.attrs.markup) {
             // insert the `/` on html closing tags
             const markup = (mark.attrs.markup as string).replace(/^</, "</");
-            defaultResult = defaultResult.replace("`", markup);
+            defaultResult = applyCodeMarkup(defaultResult, markup);
         }
 
         return defaultResult;

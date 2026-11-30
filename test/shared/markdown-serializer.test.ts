@@ -143,6 +143,24 @@ describe("markdown-serializer", () => {
         `<img alt="alt1" src="src1" title="title1"/>`,
         `<img alt="alt1" src="src1" title="title1" />`,
         `<img height="10" src="src1" width="10" />`,
+        // alt text keeps all of its inline content
+        [
+            `![my *cool* pic](https://example.com/a.png)`,
+            `![my cool pic](https://example.com/a.png)`,
+        ],
+        [
+            `![Tom &amp; Jerry](https://example.com/a.png)`,
+            `![Tom & Jerry](https://example.com/a.png)`,
+        ],
+        [
+            `![C\\# logo](https://example.com/a.png)`,
+            `![C# logo](https://example.com/a.png)`,
+        ],
+        [
+            `![array[0]](https://example.com/a.png)`,
+            `![array\\[0\\]](https://example.com/a.png)`,
+        ],
+        `![array\\[0\\]](https://example.com/a.png)`,
         // attributes render in alpha order
         [
             `<img src="src1" width="10" height="10" />`,
@@ -176,6 +194,10 @@ describe("markdown-serializer", () => {
         `<sup>test</sup>`,
         `<sub>test</sub>`,
         "`test`",
+        "``test``",
+        "`` `test` ``",
+        ["`a``b`", "``` a``b ```"],
+        "``` a``b ```",
         "<code>test</code>",
         `[test](${crazyTestUrl} "title1")`,
         `<${crazyTestUrl}>`,
